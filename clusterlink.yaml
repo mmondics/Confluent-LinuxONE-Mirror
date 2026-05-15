@@ -1,0 +1,25 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: ClusterLink
+metadata:
+  name: source-link
+  namespace: confluent
+spec:
+  destinationKafkaCluster:
+    kafkaRestClassRef:
+      name: default
+
+  sourceKafkaCluster:
+    bootstrapEndpoint: <source-bootstrap-host>:443
+    clusterID: <source-cluster-id>
+    tls:
+      enabled: true
+      secretRef: source-ca-cert
+
+  mirrorTopics:
+    - name: elastic-0
+
+  configs:
+    acl.sync.enable: "false"
+    consumer.offset.sync.enable: "false"
+    auto.create.mirror.topics.enable: "false"
+    ssl.endpoint.identification.algorithm: ""
