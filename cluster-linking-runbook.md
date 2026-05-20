@@ -87,7 +87,7 @@ Note: the YAML files take care of most of the configuration. This runbook only c
     Wait for all pods Ready
     
     ```bash
-    oc get pods -n confluent -w
+    oc get pods -n confluent
     ```
 
     This may take ~5–10 minutes. The deployment is complete when the operator, `controlcenter-0`, three `kafka-*`, three `kraftcontroller-*`, `kafkarestproxy-0`, `ksqldb-0`, and three `schemaregistry-*` pods all Running.
@@ -96,7 +96,7 @@ Note: the YAML files take care of most of the configuration. This runbook only c
     oc get pods -n confluent
     NAME                                  READY   STATUS    RESTARTS      AGE
     confluent-operator-867565b77f-9g2w8   1/1     Running   0             28m
-    controlcenter-0                       3/3     Running   1             7m25s
+    controlcenter-0                       3/3     Running   0             7m25s
     kafka-0                               1/1     Running   0             6m40s
     kafka-1                               1/1     Running   0             6m40s
     kafka-2                               1/1     Running   0             6m40s
