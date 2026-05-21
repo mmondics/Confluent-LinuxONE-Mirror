@@ -49,7 +49,7 @@ Note: the YAML files take care of most of the configuration. This runbook only c
 
 2. Clone this repo containing the YAML files:
    ```bash
-   git clone github.com/mmondics/Confluent-LinuxONE-Mirror
+   git clone https://github.com/mmondics/Confluent-LinuxONE-Mirror
    ```
 
 3. Create a new project:
