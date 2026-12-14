@@ -6,8 +6,8 @@ metadata:
 spec:
   dataVolumeCapacity: 10G
   image:
-    application: docker.io/confluentinc/cp-server:8.2.0
-    init: confluentinc/confluent-init-container:3.2.2
+    application: docker.io/confluentinc/cp-server:8.3.2
+    init: confluentinc/confluent-init-container:3.4.1
   replicas: 3
   dependencies:
     metricsClient:
@@ -21,8 +21,8 @@ metadata:
 spec:
   replicas: 3
   image:
-    application: confluentinc/cp-server:8.2.0
-    init: confluentinc/confluent-init-container:3.2.2
+    application: confluentinc/cp-server:8.3.2
+    init: confluentinc/confluent-init-container:3.4.1
   dataVolumeCapacity: 100Gi
   dependencies:
     kRaftController:
@@ -42,8 +42,8 @@ spec:
 #spec:
 #  replicas: 1
 #  image:
-#    application: confluentinc/cp-server-connect:8.2.0
-#    init: confluentinc/confluent-init-container:3.2.2
+#    application: confluentinc/cp-server-connect:8.3.2
+#    init: confluentinc/confluent-init-container:3.4.1
 #  dependencies:
 #    kafka:
 #      bootstrapEndpoint: kafka:9071
@@ -56,8 +56,8 @@ metadata:
 spec:
   replicas: 1
   image:
-    application: confluentinc/cp-ksqldb-server:8.2.0
-    init: confluentinc/confluent-init-container:3.2.2
+    application: confluentinc/cp-ksqldb-server:8.3.2
+    init: confluentinc/confluent-init-container:3.4.1
   dataVolumeCapacity: 10Gi
 ---
 apiVersion: platform.confluent.io/v1beta1
@@ -68,8 +68,8 @@ metadata:
 spec:
   replicas: 1
   image:
-    application: confluentinc/cp-enterprise-control-center-next-gen:2.5.0
-    init: confluentinc/confluent-init-container:3.2.2
+    application: confluentinc/cp-enterprise-control-center-next-gen:2.7.0
+    init: confluentinc/confluent-init-container:3.4.1
   dataVolumeCapacity: 10Gi
   dependencies:
     schemaRegistry:
@@ -88,11 +88,11 @@ spec:
       url: http://controlcenter.confluent.svc.cluster.local:9093
   services:
     prometheus:
-      image: confluentinc/cp-enterprise-prometheus:2.5.0
+      image: confluentinc/cp-enterprise-prometheus:2.7.0
       pvc:
         dataVolumeCapacity: 10Gi
     alertmanager:
-      image: confluentinc/cp-enterprise-alertmanager:2.5.0
+      image: confluentinc/cp-enterprise-alertmanager:2.7.0
   podTemplate:
     probe:
       liveness:
@@ -109,8 +109,8 @@ metadata:
 spec:
   replicas: 3
   image:
-    application: confluentinc/cp-schema-registry:8.2.0
-    init: confluentinc/confluent-init-container:3.2.2
+    application: confluentinc/cp-schema-registry:8.3.2
+    init: confluentinc/confluent-init-container:3.4.1
 ---
 apiVersion: platform.confluent.io/v1beta1
 kind: KafkaRestProxy
@@ -120,8 +120,8 @@ metadata:
 spec:
   replicas: 1
   image:
-    application: confluentinc/cp-kafka-rest:8.2.0
-    init: confluentinc/confluent-init-container:3.2.2
+    application: confluentinc/cp-kafka-rest:8.3.2
+    init: confluentinc/confluent-init-container:3.4.1
   dependencies:
     schemaRegistry:
       url: http://schemaregistry.confluent.svc.cluster.local:8081
