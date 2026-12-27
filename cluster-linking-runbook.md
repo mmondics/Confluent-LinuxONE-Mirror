@@ -17,12 +17,14 @@ End-to-end runbook for deploying two Confluent Platform clusters on OpenShift an
 - **Cluster-admin** on both clusters
 - `oc`, `helm`, and `openssl` installed on the workstation you run this from
 - Outbound access from both clusters to `packages.confluent.io` (Helm chart) and DockerHub for the Confluent images
+- Only if you use the latest images from IBM's registry: an IBM entitlement key, and outbound access from the destination cluster to `cp.icr.io`
 
 If you are an IBMer, you can obtain OCP clusters through IBM TechZone, the "OpenShift Cluster OCPv IBM Cloud" and "OpenShift on IBM Z" environments satisfy the x86 and s390x requirements respectively, but any equivalently-sized OpenShift clusters will do.
 
 ## Files referenced
 
 - `confluent-platform-c3++.yaml` — full Confluent Platform (KRaft, Kafka, ControlCenter, etc.). Used on **both** clusters
+- `confluent-platform-ibm-z.yaml` — optional alternative for the **destination**, with newer images from IBM's registry. See [Optional: use the latest images from IBM's registry](#optional-use-the-latest-images-from-ibms-registry)
 - `kafkarestclass.yaml` — `KafkaRestClass` named `default`. Used on the **destination**
 - `clusterlink.yaml` — the `ClusterLink` CR. Applied on the **destination**
 - `producer-app-data.yaml` — sample producer + `elastic-0` topic. Used on the **source**
@@ -167,9 +169,43 @@ Note: the YAML files take care of most of the configuration. This runbook only c
     oc apply -f confluent-platform-c3++.yaml
     ```
 
+    *Note: this uses public images from Docker Hub. To use the latest images from IBM's registry (`cp.icr.io`) instead, you need a pull secret first. Follow [the optional section below](#optional-use-the-latest-images-from-ibms-registry) in place of this step.*
+
 1. As before, wait for all pods to show as running and ready.
 
 You now have Confluent Platform running on LinuxONE. Notice that you used the same exact Helm chart and YAML files as you did when deploying on x86.
+
+### Optional: use the latest images from IBM's registry
+
+`confluent-platform-ibm-z.yaml` deploys the same components as `confluent-platform-c3++.yaml`, but with Confluent Platform 8.4.1 images built for IBM Z and LinuxONE. They are hosted on `cp.icr.io`, which **requires a login**. Without one, pods stay in `ImagePullBackOff` with an `unauthorized` error. The Docker Hub images used in the rest of this runbook don't need this.
+
+1. Copy your entitlement key from the [IBM container software library](https://myibm.ibm.com/products-services/containerlibrary). Your IBM account must be entitled to the Confluent images.
+
+1. Check whether the cluster already has a login for `cp.icr.io`. If this prints `cp.icr.io`, skip the next step:
+
+    ```bash
+    oc -n openshift-config get secret pull-secret \
+      -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d | grep -o '"cp.icr.io"'
+    ```
+
+1. Create the pull secret, and let the `default` service account use it. The Confluent pods run as that account. The username is always `cp`:
+
+    ```bash
+    oc -n confluent create secret docker-registry ibm-entitlement-key \
+      --docker-server=cp.icr.io \
+      --docker-username=cp \
+      --docker-password=<your_entitlement_key>
+
+    oc -n confluent secrets link default ibm-entitlement-key --for=pull
+    ```
+
+1. Deploy Confluent Platform with the IBM Z file instead of `confluent-platform-c3++.yaml`:
+
+    ```bash
+    oc apply -f confluent-platform-ibm-z.yaml
+    ```
+
+If Confluent Platform is already running from `confluent-platform-c3++.yaml`, don't apply the whole file at once. Upgrade one resource at a time, and wait for its pods to be ready before the next: `KRaftController`, then `Kafka`, then the others.
 
 ---
 

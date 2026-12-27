@@ -66,6 +66,7 @@ On the **x86 (source)** cluster — assumed to be an existing instance — the o
 | `README.md` | This file |
 | `cluster-linking-runbook.md` | Step-by-step runbook: deploy the LinuxONE target, expose the x86 source, establish the link, verify replication |
 | `confluent-platform-c3++.yaml` | Confluent Platform deployment — KRaft, Kafka, Schema Registry, ksqlDB, REST Proxy, Control Center. Deploys the LinuxONE target; also used to stand up an x86 source if you don't already have one. |
+| `confluent-platform-ibm-z.yaml` | Optional alternative for the LinuxONE target, with the latest images from IBM's registry (`cp.icr.io`). Needs a pull secret; see the note under [Prerequisites](#prerequisites). |
 | `producer-app-data.yaml` | Sample producer `StatefulSet` and the `elastic-0` `KafkaTopic` — generates messages into the x86 source topic |
 | `kafkarestclass.yaml` | `KafkaRestClass` resource referenced by the Cluster Link. Applied on the LinuxONE target. |
 | `clusterlink.yaml` | The `ClusterLink` custom resource that drives the migration replication. Applied on the LinuxONE target. |
@@ -77,6 +78,8 @@ On the **x86 (source)** cluster — assumed to be an existing instance — the o
 - Outbound network connectivity from the LinuxONE cluster to the x86 cluster's OpenShift Route endpoints
 - `oc` CLI, `helm`, and `openssl` installed locally
 - Cluster-admin on both clusters
+
+> **Using the latest images from IBM's registry?** The default files use public Docker Hub images, which need no login. The newer images in `confluent-platform-ibm-z.yaml` are on `cp.icr.io` and need a pull secret made from an IBM entitlement key. The runbook has [the extra steps](./cluster-linking-runbook.md#optional-use-the-latest-images-from-ibms-registry).
 
 ## Procedure
 
